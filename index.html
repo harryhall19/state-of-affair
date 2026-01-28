@@ -1,0 +1,3047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>State of Affairs - Country Management Game</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #141925;
+            --accent-red: #ff3366;
+            --accent-blue: #00d4ff;
+            --accent-yellow: #ffd700;
+            --text-primary: #ffffff;
+            --text-secondary: #8892a6;
+            --border-color: #2a3142;
+        }
+        
+        body {
+            font-family: 'IBM Plex Mono', monospace;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1f2e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 212, 255, 0.03) 2px,
+                    rgba(0, 212, 255, 0.03) 4px
+                );
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+        
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 5rem;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(0, 212, 255, 0.3);
+        }
+        
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        
+        .country-banner {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(255, 51, 102, 0.15));
+            border: 2px solid var(--accent-blue);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            animation: fadeIn 0.8s ease-out;
+            box-shadow: 0 5px 30px rgba(0, 212, 255, 0.3);
+        }
+        
+        .country-banner-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+        
+        .country-flag {
+            font-size: 4rem;
+            line-height: 1;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .country-info {
+            flex: 1;
+        }
+        
+        .country-name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: var(--text-primary);
+            letter-spacing: 0.1em;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+        
+        .country-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+        
+        .country-power {
+            text-align: right;
+        }
+        
+        .power-label {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.25rem;
+        }
+        
+        .power-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--accent-yellow);
+            letter-spacing: 0.05em;
+        }
+        
+        .menu-screen {
+            background: rgba(20, 25, 37, 0.9);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 3rem;
+            max-width: 600px;
+            margin: 0 auto;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .menu-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3rem;
+            color: var(--accent-blue);
+            text-align: center;
+            margin-bottom: 2rem;
+            letter-spacing: 0.1em;
+        }
+        
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .menu-btn {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 212, 255, 0.1));
+            border: 2px solid var(--accent-blue);
+            color: var(--text-primary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .menu-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .menu-btn:hover::before {
+            left: 100%;
+        }
+        
+        .menu-btn:hover {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.4), rgba(0, 212, 255, 0.2));
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.4);
+        }
+        
+        .menu-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .menu-btn:disabled:hover {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 212, 255, 0.1));
+            box-shadow: none;
+        }
+        
+        .menu-btn.secondary {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border-color: var(--border-color);
+        }
+        
+        .menu-btn.secondary:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.1));
+            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.2);
+        }
+        
+        .menu-btn-subtitle {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+            letter-spacing: 0.05em;
+            font-weight: 400;
+        }
+        
+        .country-select-screen {
+            background: rgba(20, 25, 37, 0.9);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .country-select-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .country-select-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: var(--accent-blue);
+            letter-spacing: 0.1em;
+        }
+        
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .save-load-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        
+        .save-btn, .load-btn {
+            background: rgba(0, 212, 255, 0.2);
+            border: 1px solid var(--accent-blue);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            letter-spacing: 0.05em;
+        }
+        
+        .save-btn:hover, .load-btn:hover {
+            background: rgba(0, 212, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.4);
+        }
+        
+        .save-btn:disabled, .load-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .save-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 212, 255, 0.9);
+            color: var(--bg-primary);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.1em;
+            z-index: 1000;
+            animation: slideInRight 0.5s ease-out;
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.5);
+        }
+        
+        .save-indicator.fadeOut {
+            animation: fadeOut 0.5s ease-out forwards;
+        }
+        
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+        }
+        
+        .news-ticker {
+            background: rgba(255, 51, 102, 0.15);
+            border: 1px solid var(--accent-red);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .news-ticker-label {
+            font-family: 'Bebas Neue', sans-serif;
+            color: var(--accent-red);
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+        
+        .news-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        
+        .news-content::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .news-content::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .news-content::-webkit-scrollbar-thumb {
+            background: var(--accent-red);
+            border-radius: 2px;
+        }
+        
+        .news-item {
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            padding: 0.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            animation: slideInRight 0.5s ease-out;
+        }
+        
+        .news-item.war {
+            border-left: 3px solid var(--accent-red);
+        }
+        
+        .news-item.alliance {
+            border-left: 3px solid var(--accent-blue);
+        }
+        
+        .news-item.threat {
+            border-left: 3px solid var(--accent-yellow);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 2rem;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+        
+        .country-selection {
+            background: rgba(20, 25, 37, 0.8);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+        
+        .country-selection h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--accent-blue);
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.1em;
+        }
+        
+        .country-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+        
+        .country-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .country-grid::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: 3px;
+        }
+        
+        .country-grid::-webkit-scrollbar-thumb {
+            background: var(--accent-blue);
+            border-radius: 3px;
+        }
+        
+        .country-btn {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--accent-blue);
+            color: var(--text-primary);
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .country-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .country-btn:hover::before {
+            left: 100%;
+        }
+        
+        .country-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.3);
+        }
+        
+        .country-btn.selected {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: var(--bg-primary);
+            font-weight: 600;
+        }
+        
+        .gameplay-area {
+            background: rgba(20, 25, 37, 0.8);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 600;
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 0.05em;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-change {
+            position: absolute;
+            right: -35px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Bebas Neue', sans-serif;
+            animation: statChange 2s ease-out forwards;
+            pointer-events: none;
+        }
+        
+        .stat-change.positive {
+            color: #00ff88;
+        }
+        
+        .stat-change.negative {
+            color: var(--accent-red);
+        }
+        
+        @keyframes statChange {
+            0% {
+                opacity: 1;
+                transform: translateY(-50%) scale(1.3);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-50%) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-70%) scale(0.8);
+            }
+        }
+        
+        .stat-value.flash-positive {
+            animation: flashPositive 0.6s ease-out;
+        }
+        
+        .stat-value.flash-negative {
+            animation: flashNegative 0.6s ease-out;
+        }
+        
+        @keyframes flashPositive {
+            0%, 100% {
+                filter: drop-shadow(0 0 0px #00ff88);
+            }
+            50% {
+                filter: drop-shadow(0 0 10px #00ff88);
+            }
+        }
+        
+        @keyframes flashNegative {
+            0%, 100% {
+                filter: drop-shadow(0 0 0px #ff3366);
+            }
+            50% {
+                filter: drop-shadow(0 0 10px #ff3366);
+            }
+        }
+        
+        .stat.economy .stat-value { color: var(--accent-yellow); }
+        .stat.stability .stat-value { color: var(--accent-blue); }
+        .stat.happiness .stat-value { color: #00ff88; }
+        .stat.military .stat-value { color: var(--accent-red); }
+        
+        .timer-bar {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .timer-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .timer-value {
+            font-size: 2.5rem;
+            font-weight: 600;
+            font-family: 'Bebas Neue', sans-serif;
+            color: var(--accent-red);
+            letter-spacing: 0.1em;
+        }
+        
+        .situation-card {
+            background: linear-gradient(135deg, rgba(255, 51, 102, 0.1), rgba(0, 212, 255, 0.1));
+            border: 2px solid var(--accent-red);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            animation: slideIn 0.5s ease-out;
+            box-shadow: 0 0 30px rgba(255, 51, 102, 0.3);
+        }
+        
+        .situation-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: var(--accent-red);
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+        }
+        
+        .situation-description {
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+        }
+        
+        .choices {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .choice-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .choice-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .choice-btn:hover::before {
+            left: 100%;
+        }
+        
+        .choice-btn:hover {
+            background: rgba(255, 51, 102, 0.15);
+            border-color: var(--accent-red);
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(255, 51, 102, 0.3);
+        }
+        
+        .welcome-screen {
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .welcome-screen h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: var(--accent-blue);
+            margin-bottom: 1rem;
+            letter-spacing: 0.1em;
+        }
+        
+        .welcome-screen p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .game-over {
+            text-align: center;
+            padding: 3rem;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .game-over h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3rem;
+            color: var(--accent-red);
+            margin-bottom: 1rem;
+            letter-spacing: 0.1em;
+        }
+        
+        .game-over p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+        
+        .restart-btn {
+            background: var(--accent-blue);
+            border: none;
+            color: var(--bg-primary);
+            padding: 1rem 3rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+        
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.6);
+        }
+        
+        .military-panel {
+            background: rgba(20, 25, 37, 0.8);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+        
+        .military-panel h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--accent-red);
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.1em;
+        }
+        
+        .strongest-country {
+            background: rgba(255, 51, 102, 0.1);
+            border: 1px solid var(--accent-red);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .strongest-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .strongest-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            color: var(--accent-red);
+            letter-spacing: 0.05em;
+        }
+        
+        .power-score {
+            font-size: 0.9rem;
+            color: var(--accent-yellow);
+            margin-top: 0.25rem;
+        }
+        
+        .upgrades-section {
+            margin-bottom: 2rem;
+        }
+        
+        .upgrades-section h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+        }
+        
+        .upgrade-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .upgrade-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .upgrade-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .upgrade-level {
+            font-size: 0.8rem;
+            color: var(--accent-blue);
+        }
+        
+        .upgrade-cost {
+            font-size: 0.8rem;
+            color: var(--accent-yellow);
+            margin-bottom: 0.5rem;
+        }
+        
+        .upgrade-btn {
+            background: rgba(255, 51, 102, 0.2);
+            border: 1px solid var(--accent-red);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .upgrade-btn:hover:not(:disabled) {
+            background: rgba(255, 51, 102, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .upgrade-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .war-section h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+        }
+        
+        .war-target-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            width: 100%;
+            margin-bottom: 1rem;
+            cursor: pointer;
+        }
+        
+        .declare-war-btn {
+            background: linear-gradient(135deg, var(--accent-red), #cc0033);
+            border: none;
+            color: var(--text-primary);
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.1em;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(255, 51, 102, 0.4);
+        }
+        
+        .declare-war-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(255, 51, 102, 0.6);
+        }
+        
+        .declare-war-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .war-warning {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-top: 0.5rem;
+            line-height: 1.4;
+        }
+        
+        .alliance-section {
+            margin-bottom: 2rem;
+        }
+        
+        .alliance-section h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+        }
+        
+        .alliance-list {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--accent-blue);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            min-height: 60px;
+        }
+        
+        .alliance-item {
+            display: inline-block;
+            background: rgba(0, 212, 255, 0.2);
+            border: 1px solid var(--accent-blue);
+            border-radius: 4px;
+            padding: 0.25rem 0.75rem;
+            margin: 0.25rem;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+        }
+        
+        .alliance-empty {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-align: center;
+            font-style: italic;
+        }
+        
+        .alliance-request-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            width: 100%;
+            margin-bottom: 1rem;
+            cursor: pointer;
+        }
+        
+        .request-alliance-btn {
+            background: linear-gradient(135deg, var(--accent-blue), #0099cc);
+            border: none;
+            color: var(--text-primary);
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+        
+        .request-alliance-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.6);
+        }
+        
+        .request-alliance-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .alliance-warning {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-top: 0.5rem;
+            line-height: 1.4;
+        }
+        
+        .game-update {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 3px solid var(--accent-blue);
+            border-radius: 4px;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            animation: slideInRight 0.3s ease-out;
+        }
+        
+        .game-update.choice-made {
+            border-left-color: var(--accent-yellow);
+        }
+        
+        .game-update.stat-change {
+            border-left-color: var(--accent-red);
+        }
+        
+        .game-update.positive {
+            border-left-color: #00ff88;
+        }
+        
+        .game-update-time {
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .game-update-text {
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+        
+        #gameUpdatesContainer::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        #gameUpdatesContainer::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        #gameUpdatesContainer::-webkit-scrollbar-thumb {
+            background: var(--accent-blue);
+            border-radius: 3px;
+        }
+        
+        #upgradesContainerMenu::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        #upgradesContainerMenu::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        #upgradesContainerMenu::-webkit-scrollbar-thumb {
+            background: var(--accent-red);
+            border-radius: 3px;
+        }
+        
+        .decision-entry {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 3px solid var(--accent-blue);
+            border-radius: 4px;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
+        }
+        
+        .decision-turn {
+            color: var(--accent-yellow);
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .decision-text {
+            color: var(--text-primary);
+            line-height: 1.4;
+            margin-bottom: 0.5rem;
+        }
+        
+        .decision-impacts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .impact-tag {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        .impact-tag.positive {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+        }
+        
+        .impact-tag.negative {
+            background: rgba(255, 51, 102, 0.2);
+            color: var(--accent-red);
+        }
+        
+        #decisionHistory::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        #decisionHistory::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        #decisionHistory::-webkit-scrollbar-thumb {
+            background: var(--accent-blue);
+            border-radius: 3px;
+        }
+        
+        .graph-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .graph-selector-btn {
+            flex: 1;
+            min-width: 120px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .graph-selector-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .graph-selector-btn.active {
+            border-color: var(--accent-blue);
+            background: rgba(0, 212, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+        }
+        
+        .graph-selector-btn[data-stat="economy"].active {
+            border-color: var(--accent-yellow);
+            background: rgba(255, 215, 0, 0.2);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+        }
+        
+        .graph-selector-btn[data-stat="stability"].active {
+            border-color: var(--accent-blue);
+            background: rgba(0, 212, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+        }
+        
+        .graph-selector-btn[data-stat="happiness"].active {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+        }
+        
+        .graph-selector-btn[data-stat="military"].active {
+            border-color: var(--accent-red);
+            background: rgba(255, 51, 102, 0.2);
+            box-shadow: 0 0 15px rgba(255, 51, 102, 0.4);
+        }
+        
+        .graph-container {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            height: 300px;
+            position: relative;
+        }
+        
+        #statsChart {
+            width: 100% !important;
+            height: 100% !important;
+        }
+        
+        .war-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10000;
+            background: linear-gradient(135deg, rgba(255, 51, 102, 0.95), rgba(200, 0, 50, 0.95));
+            border: 3px solid var(--accent-red);
+            border-radius: 16px;
+            padding: 2rem 3rem;
+            box-shadow: 0 20px 60px rgba(255, 51, 102, 0.6), 0 0 100px rgba(255, 51, 102, 0.4);
+            animation: warPopupEnter 0.3s ease-out;
+            max-width: 600px;
+            text-align: center;
+        }
+        
+        .war-popup-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: shake 0.5s infinite;
+        }
+        
+        .war-popup-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .war-popup-message {
+            font-size: 1.2rem;
+            color: #ffffff;
+            line-height: 1.6;
+            text-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .war-popup-country {
+            font-weight: 700;
+            color: var(--accent-yellow);
+            font-size: 1.4rem;
+        }
+        
+        @keyframes warPopupEnter {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+        
+        .war-popup.fadeOut {
+            animation: warPopupExit 0.3s ease-out forwards;
+        }
+        
+        @keyframes warPopupExit {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+        }
+        
+        .war-status {
+            background: rgba(255, 51, 102, 0.2);
+            border: 1px solid var(--accent-red);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+        
+        .war-status-text {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem;
+            color: var(--accent-red);
+            text-align: center;
+            letter-spacing: 0.05em;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 3rem;
+            }
+            
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .military-panel {
+                order: 3;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>STATE OF AFFAIRS</h1>
+            <div class="tagline">Global Crisis Management Simulator</div>
+        </header>
+        
+        <div class="country-banner" id="countryBanner" style="display: none;">
+            <div class="country-banner-content">
+                <div class="country-flag" id="countryFlag">🏴</div>
+                <div class="country-info">
+                    <div class="country-name" id="countryBannerName">—</div>
+                    <div class="country-subtitle">Your Nation</div>
+                </div>
+                <div class="country-power">
+                    <div class="power-label">Power</div>
+                    <div class="power-value" id="bannerPower">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="news-ticker" id="newsTicker" style="display: none;">
+            <div class="news-ticker-label">🌍 WORLD NEWS</div>
+            <div class="news-content" id="newsContent">
+            </div>
+        </div>
+        
+        <!-- Main Menu -->
+        <div id="mainMenu" class="menu-screen">
+            <h2 class="menu-title">Main Menu</h2>
+            <div class="menu-buttons">
+                <button class="menu-btn" id="newGameBtn">
+                    New Game
+                    <div class="menu-btn-subtitle">Start a new leadership campaign</div>
+                </button>
+                <button class="menu-btn" id="continueBtn" disabled>
+                    Continue Game
+                    <div class="menu-btn-subtitle">Resume your saved progress</div>
+                </button>
+                <button class="menu-btn secondary" id="loadMenuBtn" disabled>
+                    Load Game
+                    <div class="menu-btn-subtitle">Load a previously saved game</div>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Country Selection Screen -->
+        <div id="countrySelectScreen" class="country-select-screen" style="display: none;">
+            <div class="country-select-header">
+                <h2 class="country-select-title">Select Your Nation</h2>
+                <button class="back-btn" id="backToMenuBtn">← Back to Menu</button>
+            </div>
+            <div class="country-grid" id="countryGrid"></div>
+        </div>
+        
+        <div class="game-container" id="gameContainer" style="display: none;">
+            <div class="country-selection">
+                <h2>Game Menu</h2>
+                <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem;">
+                    <button class="country-btn" id="saveGameBtn" style="background: rgba(0, 212, 255, 0.2);">💾 Save Game</button>
+                    <button class="country-btn" id="returnMenuBtn" style="background: rgba(255, 255, 255, 0.1);">← Return to Menu</button>
+                    <button class="country-btn" id="abdicateBtn" style="background: rgba(255, 51, 102, 0.2); border-color: var(--accent-red);">👑 Abdicate Throne</button>
+                </div>
+                
+                <h2 style="margin-bottom: 1rem;">Decision History</h2>
+                <div id="decisionHistory" style="background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; max-height: 350px; overflow-y: auto; margin-bottom: 2rem;">
+                    <div style="color: var(--text-secondary); font-size: 0.85rem; text-align: center; font-style: italic;">No decisions yet</div>
+                </div>
+                
+                <h2 style="margin-bottom: 1rem;">Military Upgrades</h2>
+                <div id="upgradesContainerMenu" style="max-height: 300px; overflow-y: auto; padding-right: 0.5rem;"></div>
+            </div>
+            
+            <div class="gameplay-area">
+                <div id="gameContent">
+                    <div class="welcome-screen">
+                        <h3>Welcome to State of Affairs</h3>
+                        <p>Select a country from the list to begin your leadership journey. You'll face critical situations every 30 seconds that will test your decision-making skills. Balance your economy, stability, public happiness, and military strength to keep your nation thriving. One wrong move could lead to collapse. Are you ready to lead?</p>
+                    </div>
+                </div>
+                
+                <div id="statsGraphSection" style="display: none;">
+                    <h2 style="font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--accent-blue); margin-bottom: 1rem; letter-spacing: 0.1em;">Statistics Tracker</h2>
+                    
+                    <div class="graph-selector">
+                        <button class="graph-selector-btn active" data-stat="economy">Economy</button>
+                        <button class="graph-selector-btn" data-stat="stability">Stability</button>
+                        <button class="graph-selector-btn" data-stat="happiness">Happiness</button>
+                        <button class="graph-selector-btn" data-stat="military">Military</button>
+                    </div>
+                    
+                    <div class="graph-container">
+                        <canvas id="statsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="military-panel" id="militaryPanel">
+                <h2>Military Command</h2>
+                
+                <div class="strongest-country">
+                    <div class="strongest-label">Global Superpower</div>
+                    <div class="strongest-value" id="strongestCountry">—</div>
+                    <div class="power-score" id="strongestPower">Power: 0</div>
+                </div>
+                
+                <div id="warStatus"></div>
+                
+                <div class="alliance-section">
+                    <h3>Alliances</h3>
+                    <div class="alliance-list" id="allianceList">
+                        <div class="alliance-empty">No allies yet</div>
+                    </div>
+                    <select class="alliance-request-select" id="allianceTarget">
+                        <option value="">Select Country...</option>
+                    </select>
+                    <button class="request-alliance-btn" id="requestAllianceBtn">Request Alliance</button>
+                    <div class="alliance-warning">Allies provide military support and reduce war risks. Acceptance depends on relations and power balance.</div>
+                </div>
+                
+                <div class="upgrades-section">
+                    <h3>Military Upgrades</h3>
+                    <div id="upgradesContainer"></div>
+                </div>
+                
+                <div class="war-section">
+                    <h3>Declare War</h3>
+                    <select class="war-target-select" id="warTarget">
+                        <option value="">Select Target...</option>
+                    </select>
+                    <button class="declare-war-btn" id="declareWarBtn">Declare War</button>
+                    <div class="war-warning">Warning: War will drain economy and risk military strength. Victory requires superior military power.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing game...');
+            
+        const countries = [
+            { name: 'United States', basePower: 95, flag: '🇺🇸' },
+            { name: 'China', basePower: 92, flag: '🇨🇳' },
+            { name: 'Russia', basePower: 88, flag: '🇷🇺' },
+            { name: 'United Kingdom', basePower: 78, flag: '🇬🇧' },
+            { name: 'France', basePower: 77, flag: '🇫🇷' },
+            { name: 'Germany', basePower: 75, flag: '🇩🇪' },
+            { name: 'Japan', basePower: 73, flag: '🇯🇵' },
+            { name: 'India', basePower: 85, flag: '🇮🇳' },
+            { name: 'Brazil', basePower: 68, flag: '🇧🇷' },
+            { name: 'Canada', basePower: 70, flag: '🇨🇦' },
+            { name: 'Australia', basePower: 69, flag: '🇦🇺' },
+            { name: 'South Korea', basePower: 72, flag: '🇰🇷' },
+            { name: 'Mexico', basePower: 62, flag: '🇲🇽' },
+            { name: 'Italy', basePower: 71, flag: '🇮🇹' },
+            { name: 'Spain', basePower: 68, flag: '🇪🇸' },
+            { name: 'Turkey', basePower: 74, flag: '🇹🇷' },
+            { name: 'Indonesia', basePower: 67, flag: '🇮🇩' },
+            { name: 'Saudi Arabia', basePower: 76, flag: '🇸🇦' },
+            { name: 'Argentina', basePower: 60, flag: '🇦🇷' },
+            { name: 'South Africa', basePower: 64, flag: '🇿🇦' },
+            { name: 'Egypt', basePower: 66, flag: '🇪🇬' },
+            { name: 'Nigeria', basePower: 58, flag: '🇳🇬' },
+            { name: 'Iran', basePower: 70, flag: '🇮🇷' },
+            { name: 'Pakistan', basePower: 71, flag: '🇵🇰' },
+            { name: 'Bangladesh', basePower: 55, flag: '🇧🇩' },
+            { name: 'Vietnam', basePower: 63, flag: '🇻🇳' },
+            { name: 'Philippines', basePower: 61, flag: '🇵🇭' },
+            { name: 'Thailand', basePower: 64, flag: '🇹🇭' },
+            { name: 'Poland', basePower: 69, flag: '🇵🇱' },
+            { name: 'Ukraine', basePower: 67, flag: '🇺🇦' }
+        ];
+        
+        const militaryUpgrades = [
+            { id: 'airforce', name: 'Air Force', baseCost: 15, powerBonus: 5 },
+            { id: 'navy', name: 'Naval Fleet', baseCost: 20, powerBonus: 6 },
+            { id: 'groundforces', name: 'Ground Forces', baseCost: 12, powerBonus: 4 },
+            { id: 'cyber', name: 'Cyber Warfare', baseCost: 18, powerBonus: 7 },
+            { id: 'nuclear', name: 'Nuclear Arsenal', baseCost: 30, powerBonus: 15 }
+        ];
+        
+        const situations = [
+            {
+                title: 'Economic Crisis Alert',
+                description: 'A major financial institution is on the brink of collapse. Millions of citizens have their savings at risk. Your economic advisors are split on the best course of action.',
+                choices: [
+                    { text: 'Bail out the institution with taxpayer money', impacts: { economy: -8, stability: 5, happiness: -5, military: 0 } },
+                    { text: 'Let it fail and enforce stricter regulations', impacts: { economy: -10, stability: -8, happiness: -8, military: 0 } },
+                    { text: 'Nationalize the institution temporarily', impacts: { economy: 3, stability: 8, happiness: 5, military: 0 } }
+                ]
+            },
+            {
+                title: 'Border Tensions Escalate',
+                description: 'Neighboring country has moved troops to your shared border. Intelligence suggests military exercises, but tensions are high among the population.',
+                choices: [
+                    { text: 'Deploy military forces to the border', impacts: { economy: -8, stability: 3, happiness: -5, military: 8 } },
+                    { text: 'Pursue diplomatic negotiations immediately', impacts: { economy: 3, stability: 8, happiness: 8, military: -5 } },
+                    { text: 'Impose economic sanctions', impacts: { economy: -5, stability: -3, happiness: 0, military: 5 } }
+                ]
+            },
+            {
+                title: 'Natural Disaster Strikes',
+                description: 'A devastating earthquake has hit a major city. Thousands are trapped, infrastructure is damaged, and emergency services are overwhelmed.',
+                choices: [
+                    { text: 'Declare emergency and mobilize all resources', impacts: { economy: -10, stability: 8, happiness: 10, military: -8 } },
+                    { text: 'Request international aid assistance', impacts: { economy: 0, stability: 5, happiness: 8, military: -3 } },
+                    { text: 'Focus resources on critical infrastructure only', impacts: { economy: -8, stability: -5, happiness: -10, military: 0 } }
+                ]
+            },
+            {
+                title: 'Mass Protests Erupt',
+                description: 'Citizens are protesting in the streets demanding political reforms. The movement is growing rapidly and some demonstrations have turned violent.',
+                choices: [
+                    { text: 'Meet with protest leaders and negotiate reforms', impacts: { economy: -5, stability: 8, happiness: 13, military: -3 } },
+                    { text: 'Deploy police to maintain order', impacts: { economy: -3, stability: 3, happiness: -13, military: 5 } },
+                    { text: 'Impose curfew and restrict gatherings', impacts: { economy: -8, stability: -8, happiness: -15, military: 8 } }
+                ]
+            },
+            {
+                title: 'Cyber Attack Warning',
+                description: 'Intelligence agencies have detected a massive cyber attack targeting critical infrastructure. Power grids, hospitals, and financial systems are vulnerable.',
+                choices: [
+                    { text: 'Shut down critical systems temporarily', impacts: { economy: -13, stability: -5, happiness: -8, military: 5 } },
+                    { text: 'Launch counter-cyber operations', impacts: { economy: -8, stability: 3, happiness: 0, military: 10 } },
+                    { text: 'Strengthen defenses and monitor', impacts: { economy: -5, stability: 5, happiness: 3, military: 8 } }
+                ]
+            },
+            {
+                title: 'Healthcare System Overwhelmed',
+                description: 'A new infectious disease is spreading rapidly. Hospitals are at capacity and medical supplies are running low. Public panic is growing.',
+                choices: [
+                    { text: 'Implement strict lockdown measures', impacts: { economy: -13, stability: -5, happiness: -10, military: 0 } },
+                    { text: 'Increase healthcare funding dramatically', impacts: { economy: -10, stability: 8, happiness: 8, military: -3 } },
+                    { text: 'Maintain current measures and monitor', impacts: { economy: -5, stability: -8, happiness: -8, military: 0 } }
+                ]
+            },
+            {
+                title: 'Trade War Initiated',
+                description: 'A major trading partner has imposed heavy tariffs on your exports. Your economy is heavily dependent on this trade relationship.',
+                choices: [
+                    { text: 'Retaliate with matching tariffs', impacts: { economy: -10, stability: 5, happiness: -3, military: 3 } },
+                    { text: 'Seek WTO arbitration', impacts: { economy: -5, stability: 8, happiness: 5, military: 0 } },
+                    { text: 'Find alternative trade partners', impacts: { economy: 3, stability: 5, happiness: 3, military: -3 } }
+                ]
+            },
+            {
+                title: 'Corruption Scandal Exposed',
+                description: 'Major corruption involving high-ranking officials has been revealed. Public trust in government is plummeting. International observers are watching.',
+                choices: [
+                    { text: 'Launch transparent investigation', impacts: { economy: -5, stability: 10, happiness: 13, military: -5 } },
+                    { text: 'Dismiss officials and move on', impacts: { economy: 0, stability: -5, happiness: -5, military: 0 } },
+                    { text: 'Deny allegations and suppress media', impacts: { economy: -3, stability: -13, happiness: -18, military: 5 } }
+                ]
+            },
+            {
+                title: 'Energy Crisis Looms',
+                description: 'Energy prices have skyrocketed and supplies are uncertain. Winter is approaching and citizens fear blackouts and heating shortages.',
+                choices: [
+                    { text: 'Subsidize energy costs for citizens', impacts: { economy: -13, stability: 5, happiness: 10, military: 0 } },
+                    { text: 'Fast-track renewable energy projects', impacts: { economy: -10, stability: 5, happiness: 8, military: 0 } },
+                    { text: 'Negotiate emergency energy deals', impacts: { economy: -8, stability: 8, happiness: 5, military: -5 } }
+                ]
+            },
+            {
+                title: 'Military Coup Attempt',
+                description: 'A faction within the military is attempting to seize power. They claim the government is corrupt and ineffective. Loyalist forces are ready to respond.',
+                choices: [
+                    { text: 'Order immediate arrest of coup leaders', impacts: { economy: -5, stability: -10, happiness: -5, military: 10 } },
+                    { text: 'Negotiate to understand their grievances', impacts: { economy: 0, stability: 5, happiness: 5, military: -8 } },
+                    { text: 'Call for international peacekeeping', impacts: { economy: -8, stability: 8, happiness: -8, military: -10 } }
+                ]
+            },
+            {
+                title: 'Immigration Crisis',
+                description: 'Thousands of refugees are arriving at your borders fleeing conflict. Resources are strained but humanitarian concerns are urgent.',
+                choices: [
+                    { text: 'Open borders and provide aid', impacts: { economy: -10, stability: -5, happiness: 8, military: -5 } },
+                    { text: 'Close borders and increase security', impacts: { economy: -3, stability: 5, happiness: -10, military: 8 } },
+                    { text: 'Create temporary camps and process claims', impacts: { economy: -8, stability: 5, happiness: 5, military: -3 } }
+                ]
+            },
+            {
+                title: 'Tech Giant Monopoly Concerns',
+                description: 'A massive technology corporation controls essential infrastructure and data. Critics demand regulation while supporters warn it could harm innovation.',
+                choices: [
+                    { text: 'Break up the company through antitrust', impacts: { economy: -8, stability: -5, happiness: 8, military: 0 } },
+                    { text: 'Impose strict regulations and oversight', impacts: { economy: -5, stability: 8, happiness: 5, military: 0 } },
+                    { text: 'Maintain status quo and monitor', impacts: { economy: 5, stability: -5, happiness: -8, military: 0 } }
+                ]
+            },
+            {
+                title: 'Climate Disaster Warning',
+                description: 'Scientists warn of imminent environmental catastrophe. Immediate action is needed but will be economically costly. Citizens are divided on priorities.',
+                choices: [
+                    { text: 'Implement emergency climate measures', impacts: { economy: -10, stability: -3, happiness: 10, military: 0 } },
+                    { text: 'Balance economic and environmental concerns', impacts: { economy: -5, stability: 5, happiness: 5, military: 0 } },
+                    { text: 'Prioritize economic growth over environment', impacts: { economy: 8, stability: -5, happiness: -13, military: 0 } }
+                ]
+            },
+            {
+                title: 'Terrorist Attack Threat',
+                description: 'Intelligence has uncovered a credible terrorist plot. Multiple targets across the nation are at risk. Citizens demand protection but fear loss of freedoms.',
+                choices: [
+                    { text: 'Increase surveillance and security measures', impacts: { economy: -5, stability: 5, happiness: -8, military: 8 } },
+                    { text: 'Launch targeted operations against cells', impacts: { economy: -3, stability: 3, happiness: 5, military: 5 } },
+                    { text: 'Maintain current security and monitor', impacts: { economy: 0, stability: -8, happiness: -10, military: 0 } }
+                ]
+            },
+            {
+                title: 'Education System Failing',
+                description: 'Test scores have plummeted and schools are underfunded. Teachers are striking and parents are furious. The future workforce is at risk.',
+                choices: [
+                    { text: 'Massively increase education funding', impacts: { economy: -10, stability: 5, happiness: 13, military: -3 } },
+                    { text: 'Reform curriculum and standards', impacts: { economy: -5, stability: 3, happiness: 8, military: 0 } },
+                    { text: 'Privatize struggling schools', impacts: { economy: 3, stability: -8, happiness: -10, military: 0 } }
+                ]
+            },
+            {
+                title: 'Space Race Opportunity',
+                description: 'Your scientists have proposed an ambitious space program. It could boost national prestige but requires massive investment. Rival nations are watching.',
+                choices: [
+                    { text: 'Fully fund the space program', impacts: { economy: -13, stability: 3, happiness: 8, military: 5 } },
+                    { text: 'Form international partnership', impacts: { economy: -5, stability: 8, happiness: 5, military: -3 } },
+                    { text: 'Reject the proposal and focus domestically', impacts: { economy: 3, stability: -5, happiness: -5, military: -5 } }
+                ]
+            }
+        ];
+        
+        let gameState = {
+            selectedCountry: null,
+            selectedCountryData: null,
+            economy: 70,
+            stability: 70,
+            happiness: 70,
+            military: 70,
+            timer: 30,
+            gameActive: false,
+            timerInterval: null,
+            turnCount: 0,
+            militaryUpgrades: {
+                airforce: 0,
+                navy: 0,
+                groundforces: 0,
+                cyber: 0,
+                nuclear: 0
+            },
+            atWar: false,
+            warTarget: null,
+            allies: [],
+            worldWars: [],
+            newsItems: [],
+            lastWorldEventTurn: 0,
+            gameUpdates: [],
+            decisionHistory: [],
+            statsHistory: {
+                turns: [],
+                economy: [],
+                stability: [],
+                happiness: [],
+                military: []
+            }
+        };
+        
+        let statsChart = null;
+        let currentGraphStat = 'economy';
+        
+        // Initialize country grid
+        const countryGrid = document.getElementById('countryGrid');
+        countries.forEach(country => {
+            const btn = document.createElement('button');
+            btn.className = 'country-btn';
+            btn.textContent = country.name;
+            btn.addEventListener('click', () => selectCountry(country, btn));
+            countryGrid.appendChild(btn);
+        });
+        
+        // Initialize menu buttons
+        try {
+            const newGameBtn = document.getElementById('newGameBtn');
+            const continueBtn = document.getElementById('continueBtn');
+            const loadMenuBtn = document.getElementById('loadMenuBtn');
+            const backToMenuBtn = document.getElementById('backToMenuBtn');
+            
+            if (newGameBtn) newGameBtn.addEventListener('click', showCountrySelect);
+            if (continueBtn) continueBtn.addEventListener('click', continueGame);
+            if (loadMenuBtn) loadMenuBtn.addEventListener('click', loadGame);
+            if (backToMenuBtn) backToMenuBtn.addEventListener('click', showMainMenu);
+            
+            // Initialize game buttons
+            const declareWarBtn = document.getElementById('declareWarBtn');
+            const requestAllianceBtn = document.getElementById('requestAllianceBtn');
+            const saveGameBtn = document.getElementById('saveGameBtn');
+            const returnMenuBtn = document.getElementById('returnMenuBtn');
+            const abdicateBtn = document.getElementById('abdicateBtn');
+            
+            if (declareWarBtn) declareWarBtn.addEventListener('click', declareWar);
+            if (requestAllianceBtn) requestAllianceBtn.addEventListener('click', requestAlliance);
+            if (saveGameBtn) saveGameBtn.addEventListener('click', saveGameWithNotification);
+            if (returnMenuBtn) returnMenuBtn.addEventListener('click', returnToMenu);
+            if (abdicateBtn) abdicateBtn.addEventListener('click', abdicateThrone);
+            
+            // Initialize graph selector buttons
+            document.querySelectorAll('.graph-selector-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    switchGraphStat(this.dataset.stat);
+                });
+            });
+            
+            console.log('All event listeners initialized successfully');
+        } catch (error) {
+            console.error('Error initializing event listeners:', error);
+        }
+        
+        // Check for saved game on load
+        checkForSavedGame();
+        
+        function showMainMenu() {
+            try {
+                console.log('showMainMenu called');
+                document.getElementById('mainMenu').style.display = 'block';
+                document.getElementById('countrySelectScreen').style.display = 'none';
+                document.getElementById('gameContainer').style.display = 'none';
+                document.getElementById('newsTicker').style.display = 'none';
+                document.getElementById('countryBanner').style.display = 'none';
+                checkForSavedGame();
+            } catch (error) {
+                console.error('Error in showMainMenu:', error);
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        function showCountrySelect() {
+            try {
+                console.log('showCountrySelect called');
+                document.getElementById('mainMenu').style.display = 'none';
+                document.getElementById('countrySelectScreen').style.display = 'block';
+                document.getElementById('gameContainer').style.display = 'none';
+            } catch (error) {
+                console.error('Error in showCountrySelect:', error);
+                alert('Error in showCountrySelect: ' + error.message);
+            }
+        }
+        
+        function continueGame() {
+            try {
+                console.log('continueGame called');
+                loadGame();
+            } catch (error) {
+                console.error('Error in continueGame:', error);
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        function returnToMenu() {
+            try {
+                console.log('returnToMenu called');
+                if (gameState.gameActive) {
+                    if (confirm('Are you sure you want to return to menu? Your progress will be saved.')) {
+                        saveGame();
+                        gameState.gameActive = false;
+                        clearInterval(gameState.timerInterval);
+                        showMainMenu();
+                    }
+                } else {
+                    showMainMenu();
+                }
+            } catch (error) {
+                console.error('Error in returnToMenu:', error);
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        function abdicateThrone() {
+            try {
+                console.log('abdicateThrone called');
+                if (gameState.gameActive) {
+                    if (confirm(`Are you sure you want to abdicate the throne of ${gameState.selectedCountry}? This will end your current game and you will lose all progress.`)) {
+                        // Clear the game
+                        gameState.gameActive = false;
+                        clearInterval(gameState.timerInterval);
+                        
+                        // Delete the save
+                        localStorage.removeItem('stateOfAffairsSave');
+                        
+                        // Show abdication message
+                        const gameContent = document.getElementById('gameContent');
+                        gameContent.innerHTML = `
+                            <div class="game-over">
+                                <h3>Throne Abdicated</h3>
+                                <p>You have stepped down as leader of ${gameState.selectedCountry}. Your reign has ended, and a new government will take power.</p>
+                                <p><strong>Final Statistics:</strong><br>
+                                Economy: ${gameState.economy}% | Stability: ${gameState.stability}% | Happiness: ${gameState.happiness}% | Military: ${gameState.military}%<br>
+                                Turns Ruled: ${gameState.turnCount}</p>
+                                <button class="restart-btn" id="restartBtn">Return to Menu</button>
+                            </div>
+                        `;
+                        
+                        document.getElementById('restartBtn').addEventListener('click', showMainMenu);
+                    }
+                }
+            } catch (error) {
+                console.error('Error in abdicateThrone:', error);
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        function selectCountry(country, btnElement) {
+            try {
+                console.log('selectCountry called with:', country.name);
+                document.querySelectorAll('.country-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                
+                btnElement.classList.add('selected');
+                gameState.selectedCountry = country.name;
+                gameState.selectedCountryData = country;
+                
+                // Hide country select and show game
+                document.getElementById('countrySelectScreen').style.display = 'none';
+                document.getElementById('gameContainer').style.display = 'grid';
+                document.getElementById('newsTicker').style.display = 'block';
+                document.getElementById('countryBanner').style.display = 'block';
+                
+                startGame();
+            } catch (error) {
+                console.error('Error in selectCountry:', error);
+                alert('Error selecting country: ' + error.message);
+            }
+        }
+        
+        function startGame() {
+            gameState.economy = 70;
+            gameState.stability = 70;
+            gameState.happiness = 70;
+            gameState.military = 70;
+            gameState.timer = 30;
+            gameState.gameActive = true;
+            gameState.turnCount = 0;
+            gameState.militaryUpgrades = {
+                airforce: 0,
+                navy: 0,
+                groundforces: 0,
+                cyber: 0,
+                nuclear: 0
+            };
+            gameState.atWar = false;
+            gameState.warTarget = null;
+            gameState.allies = [];
+            gameState.worldWars = [];
+            gameState.newsItems = [];
+            gameState.lastWorldEventTurn = 0;
+            gameState.gameUpdates = [];
+            gameState.decisionHistory = [];
+            gameState.statsHistory = {
+                turns: [0],
+                economy: [70],
+                stability: [70],
+                happiness: [70],
+                military: [70]
+            };
+            
+            // Show graph section
+            document.getElementById('statsGraphSection').style.display = 'block';
+            
+            updateMilitaryPanel();
+            updateStrongestCountry();
+            updateAlliances();
+            updateDecisionHistory();
+            initializeGraph();
+            startTimer();
+            showNewSituation();
+        }
+        
+        function calculateMilitaryPower() {
+            let basePower = gameState.selectedCountryData.basePower;
+            let upgradePower = 0;
+            
+            Object.keys(gameState.militaryUpgrades).forEach(upgradeId => {
+                const level = gameState.militaryUpgrades[upgradeId];
+                const upgrade = militaryUpgrades.find(u => u.id === upgradeId);
+                upgradePower += level * upgrade.powerBonus;
+            });
+            
+            const militaryStat = gameState.military / 100;
+            return Math.round((basePower + upgradePower) * militaryStat);
+        }
+        
+        function updateStrongestCountry() {
+            const playerPower = calculateMilitaryPower();
+            
+            const countryPowers = countries.map(c => ({
+                name: c.name,
+                power: c.basePower
+            }));
+            
+            countryPowers.push({
+                name: gameState.selectedCountry,
+                power: playerPower
+            });
+            
+            countryPowers.sort((a, b) => b.power - a.power);
+            const strongest = countryPowers[0];
+            
+            document.getElementById('strongestCountry').textContent = strongest.name;
+            document.getElementById('strongestPower').textContent = `Power: ${strongest.power}`;
+            
+            // Update banner power
+            updateCountryBanner();
+        }
+        
+        function updateCountryBanner() {
+            const banner = document.getElementById('countryBanner');
+            const flag = document.getElementById('countryFlag');
+            const name = document.getElementById('countryBannerName');
+            const power = document.getElementById('bannerPower');
+            
+            if (gameState.selectedCountryData && banner) {
+                flag.textContent = gameState.selectedCountryData.flag || '🏴';
+                name.textContent = gameState.selectedCountry;
+                power.textContent = calculateMilitaryPower();
+            }
+        }
+        
+        function initializeGraph() {
+            const ctx = document.getElementById('statsChart');
+            if (!ctx) return;
+            
+            // Destroy existing chart if it exists
+            if (statsChart) {
+                statsChart.destroy();
+            }
+            
+            const statColors = {
+                economy: { border: '#FFD700', bg: 'rgba(255, 215, 0, 0.1)' },
+                stability: { border: '#00d4ff', bg: 'rgba(0, 212, 255, 0.1)' },
+                happiness: { border: '#00ff88', bg: 'rgba(0, 255, 136, 0.1)' },
+                military: { border: '#ff3366', bg: 'rgba(255, 51, 102, 0.1)' }
+            };
+            
+            const color = statColors[currentGraphStat];
+            
+            statsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: gameState.statsHistory.turns,
+                    datasets: [{
+                        label: currentGraphStat.charAt(0).toUpperCase() + currentGraphStat.slice(1),
+                        data: gameState.statsHistory[currentGraphStat],
+                        borderColor: color.border,
+                        backgroundColor: color.bg,
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 4,
+                        pointBackgroundColor: color.border,
+                        pointBorderColor: '#1a1f2e',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: color.border,
+                            borderColor: color.border,
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: {
+                                title: function(context) {
+                                    return 'Turn ' + context[0].label;
+                                },
+                                label: function(context) {
+                                    return currentGraphStat.charAt(0).toUpperCase() + currentGraphStat.slice(1) + ': ' + context.parsed.y + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#8892a6',
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.05)'
+                            },
+                            ticks: {
+                                color: '#8892a6'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateStatsHistory() {
+            gameState.statsHistory.turns.push(gameState.turnCount);
+            gameState.statsHistory.economy.push(gameState.economy);
+            gameState.statsHistory.stability.push(gameState.stability);
+            gameState.statsHistory.happiness.push(gameState.happiness);
+            gameState.statsHistory.military.push(gameState.military);
+            
+            // Keep only last 20 data points
+            if (gameState.statsHistory.turns.length > 20) {
+                gameState.statsHistory.turns.shift();
+                gameState.statsHistory.economy.shift();
+                gameState.statsHistory.stability.shift();
+                gameState.statsHistory.happiness.shift();
+                gameState.statsHistory.military.shift();
+            }
+            
+            updateGraph();
+        }
+        
+        function updateGraph() {
+            if (statsChart && gameState.statsHistory.turns.length > 0) {
+                statsChart.data.labels = gameState.statsHistory.turns;
+                statsChart.data.datasets[0].data = gameState.statsHistory[currentGraphStat];
+                statsChart.update('none'); // Update without animation for better performance
+            }
+        }
+        
+        function switchGraphStat(stat) {
+            currentGraphStat = stat;
+            
+            // Update button active states
+            document.querySelectorAll('.graph-selector-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.stat === stat) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            initializeGraph();
+        }
+        
+        function showEnemyAttackPopup(enemyCountry) {
+            // Create popup element
+            const popup = document.createElement('div');
+            popup.className = 'war-popup';
+            popup.innerHTML = `
+                <div class="war-popup-icon">⚠️</div>
+                <div class="war-popup-title">UNDER ATTACK!</div>
+                <div class="war-popup-message">
+                    <span class="war-popup-country">${enemyCountry}</span>
+                    has declared war on
+                    <span class="war-popup-country">${gameState.selectedCountry}</span>!
+                </div>
+            `;
+            
+            document.body.appendChild(popup);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                popup.classList.add('fadeOut');
+                setTimeout(() => {
+                    popup.remove();
+                }, 300);
+            }, 3000);
+        }
+        
+        function addDecision(choiceText, impacts) {
+            const decision = {
+                turn: gameState.turnCount,
+                choice: choiceText,
+                impacts: impacts,
+                id: Date.now()
+            };
+            
+            gameState.decisionHistory.unshift(decision);
+            if (gameState.decisionHistory.length > 15) {
+                gameState.decisionHistory.pop();
+            }
+            
+            updateDecisionHistory();
+        }
+        
+        function updateDecisionHistory() {
+            const container = document.getElementById('decisionHistory');
+            if (!container) return;
+            
+            if (gameState.decisionHistory.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-secondary); font-size: 0.85rem; text-align: center; font-style: italic;">No decisions yet</div>';
+                return;
+            }
+            
+            container.innerHTML = gameState.decisionHistory.map(decision => {
+                const impactTags = [];
+                if (decision.impacts.economy !== 0) {
+                    impactTags.push(`<span class="impact-tag ${decision.impacts.economy > 0 ? 'positive' : 'negative'}">Economy ${decision.impacts.economy > 0 ? '+' : ''}${decision.impacts.economy}%</span>`);
+                }
+                if (decision.impacts.stability !== 0) {
+                    impactTags.push(`<span class="impact-tag ${decision.impacts.stability > 0 ? 'positive' : 'negative'}">Stability ${decision.impacts.stability > 0 ? '+' : ''}${decision.impacts.stability}%</span>`);
+                }
+                if (decision.impacts.happiness !== 0) {
+                    impactTags.push(`<span class="impact-tag ${decision.impacts.happiness > 0 ? 'positive' : 'negative'}">Happiness ${decision.impacts.happiness > 0 ? '+' : ''}${decision.impacts.happiness}%</span>`);
+                }
+                if (decision.impacts.military !== 0) {
+                    impactTags.push(`<span class="impact-tag ${decision.impacts.military > 0 ? 'positive' : 'negative'}">Military ${decision.impacts.military > 0 ? '+' : ''}${decision.impacts.military}%</span>`);
+                }
+                
+                return `
+                    <div class="decision-entry">
+                        <div class="decision-turn">Turn ${decision.turn}</div>
+                        <div class="decision-text">${decision.choice}</div>
+                        <div class="decision-impacts">${impactTags.join('')}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function addNewsItem(message, type = 'war') {
+            gameState.newsItems.unshift({ message, type, id: Date.now() });
+            if (gameState.newsItems.length > 10) {
+                gameState.newsItems.pop();
+            }
+            updateNewsDisplay();
+        }
+        
+        function updateNewsDisplay() {
+            const newsContent = document.getElementById('newsContent');
+            if (gameState.newsItems.length === 0) {
+                newsContent.innerHTML = '<div class="alliance-empty">No recent world events</div>';
+                return;
+            }
+            
+            newsContent.innerHTML = gameState.newsItems.map(item => 
+                `<div class="news-item ${item.type}">${item.message}</div>`
+            ).join('');
+        }
+        
+        function generateWorldEvent() {
+            // Only generate events every 2-3 turns
+            if (gameState.turnCount - gameState.lastWorldEventTurn < 2) {
+                return;
+            }
+            
+            const random = Math.random();
+            
+            // 40% chance of AI vs AI war
+            if (random < 0.4) {
+                generateAIWar();
+            }
+            // 20% chance of AI countries forming alliances
+            else if (random < 0.6) {
+                generateAIAlliance();
+            }
+            // 15% chance of enemy declaring war on player
+            else if (random < 0.75 && !gameState.atWar) {
+                enemyDeclaresWarOnPlayer();
+            }
+            
+            gameState.lastWorldEventTurn = gameState.turnCount;
+        }
+        
+        function generateAIWar() {
+            const availableCountries = countries.filter(c => 
+                c.name !== gameState.selectedCountry && 
+                !gameState.allies.includes(c.name)
+            );
+            
+            if (availableCountries.length < 2) return;
+            
+            const country1 = availableCountries[Math.floor(Math.random() * availableCountries.length)];
+            const remainingCountries = availableCountries.filter(c => c.name !== country1.name);
+            const country2 = remainingCountries[Math.floor(Math.random() * remainingCountries.length)];
+            
+            gameState.worldWars.push({
+                attacker: country1.name,
+                defender: country2.name,
+                turn: gameState.turnCount
+            });
+            
+            addNewsItem(`⚔️ ${country1.name} has declared war on ${country2.name}!`, 'war');
+            
+            // War affects global stability slightly
+            gameState.stability = Math.max(0, gameState.stability - 3);
+            updateStatsDisplay();
+        }
+        
+        function generateAIAlliance() {
+            const availableCountries = countries.filter(c => 
+                c.name !== gameState.selectedCountry
+            );
+            
+            if (availableCountries.length < 2) return;
+            
+            const country1 = availableCountries[Math.floor(Math.random() * availableCountries.length)];
+            const country2 = availableCountries[Math.floor(Math.random() * availableCountries.length)];
+            
+            if (country1.name !== country2.name) {
+                addNewsItem(`🤝 ${country1.name} and ${country2.name} have formed an alliance`, 'alliance');
+            }
+        }
+        
+        function enemyDeclaresWarOnPlayer() {
+            // Higher chance for powerful countries to attack
+            const potentialEnemies = countries.filter(c => 
+                c.name !== gameState.selectedCountry && 
+                !gameState.allies.includes(c.name) &&
+                c.basePower >= 65 // Only reasonably powerful countries
+            );
+            
+            if (potentialEnemies.length === 0) return;
+            
+            const enemy = potentialEnemies[Math.floor(Math.random() * potentialEnemies.length)];
+            const playerPower = calculateMilitaryPower();
+            
+            // More likely to attack if player is weak
+            const attackChance = playerPower < enemy.basePower ? 0.7 : 0.3;
+            
+            if (Math.random() < attackChance) {
+                addNewsItem(`⚠️ ${enemy.name} is mobilizing forces against you!`, 'threat');
+                
+                // Auto-defend after 10 seconds if player doesn't act
+                setTimeout(() => {
+                    if (gameState.gameActive && !gameState.atWar) {
+                        handleEnemyAttack(enemy);
+                    }
+                }, 10000);
+            }
+        }
+        
+        function handleEnemyAttack(enemy) {
+            const playerPower = calculateMilitaryPower();
+            const powerDiff = playerPower - enemy.basePower;
+            
+            // Check if allies help
+            const allyBonus = gameState.allies.length * 10;
+            const effectivePowerDiff = powerDiff + allyBonus;
+            
+            // Show popup that we're under attack
+            showEnemyAttackPopup(enemy.name);
+            
+            addNewsItem(`⚔️ ${enemy.name} has attacked ${gameState.selectedCountry}!`, 'war');
+            
+            if (effectivePowerDiff >= 15) {
+                gameState.economy -= 10;
+                gameState.stability += 5;
+                gameState.happiness += 10;
+                gameState.military -= 5;
+                addNewsItem(`✓ Your forces successfully repelled ${enemy.name}'s attack!`, 'alliance');
+            } else if (effectivePowerDiff >= 0) {
+                gameState.economy -= 20;
+                gameState.stability -= 10;
+                gameState.happiness -= 5;
+                gameState.military -= 15;
+                addNewsItem(`⚠️ Heavy fighting with ${enemy.name}. Significant casualties.`, 'war');
+            } else {
+                gameState.economy -= 30;
+                gameState.stability -= 20;
+                gameState.happiness -= 15;
+                gameState.military -= 25;
+                addNewsItem(`✗ ${enemy.name}'s forces have dealt a crushing blow!`, 'threat');
+            }
+            
+            updateStatsDisplay();
+            updateMilitaryPanel();
+            
+            // Check for game over
+            if (gameState.economy <= 0 || gameState.stability <= 0 || gameState.happiness <= 0 || gameState.military <= 0) {
+                setTimeout(() => endGame(false), 1000);
+            }
+        }
+        
+        function requestAlliance() {
+            if (!gameState.gameActive) return;
+            
+            const targetSelect = document.getElementById('allianceTarget');
+            const targetName = targetSelect.value;
+            
+            if (!targetName) {
+                alert('Please select a country!');
+                return;
+            }
+            
+            if (gameState.allies.includes(targetName)) {
+                alert('You are already allies with this country!');
+                return;
+            }
+            
+            const target = countries.find(c => c.name === targetName);
+            const playerPower = calculateMilitaryPower();
+            
+            // Calculate acceptance chance based on various factors
+            let acceptanceChance = 0.5; // Base 50%
+            
+            // Power balance matters
+            const powerDiff = Math.abs(playerPower - target.basePower);
+            if (powerDiff < 15) {
+                acceptanceChance += 0.2; // Similar power = more likely
+            } else if (powerDiff > 40) {
+                acceptanceChance -= 0.2; // Very different power = less likely
+            }
+            
+            // Player's stats matter
+            if (gameState.stability > 70) acceptanceChance += 0.1;
+            if (gameState.economy > 70) acceptanceChance += 0.1;
+            if (gameState.happiness < 40) acceptanceChance -= 0.15;
+            
+            // Existing allies matter
+            if (gameState.allies.length >= 3) {
+                acceptanceChance -= 0.2; // Harder to get more allies
+            }
+            
+            const accepted = Math.random() < acceptanceChance;
+            
+            if (accepted) {
+                gameState.allies.push(targetName);
+                gameState.stability += 10;
+                gameState.happiness += 5;
+                addNewsItem(`🤝 ${targetName} has accepted your alliance proposal!`, 'alliance');
+                alert(`${targetName} has accepted your alliance! They will provide support in conflicts.`);
+            } else {
+                gameState.stability -= 5;
+                addNewsItem(`✗ ${targetName} has declined your alliance proposal`, 'alliance');
+                alert(`${targetName} has declined your alliance request. Try improving your nation's standing or choosing a different country.`);
+            }
+            
+            updateAlliances();
+            updateStatsDisplay();
+            updateMilitaryPanel();
+        }
+        
+        function updateAlliances() {
+            const allianceList = document.getElementById('allianceList');
+            
+            if (gameState.allies.length === 0) {
+                allianceList.innerHTML = '<div class="alliance-empty">No allies yet</div>';
+            } else {
+                allianceList.innerHTML = gameState.allies.map(ally => 
+                    `<span class="alliance-item">${ally}</span>`
+                ).join('');
+            }
+            
+            // Update alliance dropdown
+            const allianceTarget = document.getElementById('allianceTarget');
+            allianceTarget.innerHTML = '<option value="">Select Country...</option>';
+            countries.forEach(country => {
+                if (country.name !== gameState.selectedCountry && !gameState.allies.includes(country.name)) {
+                    const option = document.createElement('option');
+                    option.value = country.name;
+                    option.textContent = `${country.name} (Power: ${country.basePower})`;
+                    allianceTarget.appendChild(option);
+                }
+            });
+        }
+        
+        function updateMilitaryPanel() {
+            const upgradesContainer = document.getElementById('upgradesContainer');
+            if (upgradesContainer) {
+                upgradesContainer.innerHTML = '';
+            }
+            
+            // Also update menu upgrades
+            const upgradesContainerMenu = document.getElementById('upgradesContainerMenu');
+            if (upgradesContainerMenu) {
+                upgradesContainerMenu.innerHTML = '';
+            }
+            
+            militaryUpgrades.forEach(upgrade => {
+                const level = gameState.militaryUpgrades[upgrade.id];
+                const cost = Math.round(upgrade.baseCost * (1 + level * 0.5));
+                const canAfford = gameState.economy >= cost;
+                
+                // Create upgrade for military panel
+                if (upgradesContainer) {
+                    const upgradeDiv = document.createElement('div');
+                    upgradeDiv.className = 'upgrade-item';
+                    upgradeDiv.innerHTML = `
+                        <div class="upgrade-header">
+                            <span class="upgrade-name">${upgrade.name}</span>
+                            <span class="upgrade-level">Lv ${level}</span>
+                        </div>
+                        <div class="upgrade-cost">Cost: ${cost}% Economy</div>
+                    `;
+                    
+                    const upgradeBtn = document.createElement('button');
+                    upgradeBtn.className = 'upgrade-btn';
+                    upgradeBtn.textContent = `Upgrade (+${upgrade.powerBonus} Power)`;
+                    upgradeBtn.disabled = !canAfford || !gameState.gameActive;
+                    upgradeBtn.addEventListener('click', () => upgradeFirebase(upgrade.id));
+                    
+                    upgradeDiv.appendChild(upgradeBtn);
+                    upgradesContainer.appendChild(upgradeDiv);
+                }
+                
+                // Create separate upgrade for menu panel (don't clone, create fresh)
+                if (upgradesContainerMenu) {
+                    const upgradeMenuDiv = document.createElement('div');
+                    upgradeMenuDiv.className = 'upgrade-item';
+                    upgradeMenuDiv.innerHTML = `
+                        <div class="upgrade-header">
+                            <span class="upgrade-name">${upgrade.name}</span>
+                            <span class="upgrade-level">Lv ${level}</span>
+                        </div>
+                        <div class="upgrade-cost">Cost: ${cost}% Economy</div>
+                    `;
+                    
+                    const upgradeMenuBtn = document.createElement('button');
+                    upgradeMenuBtn.className = 'upgrade-btn';
+                    upgradeMenuBtn.textContent = `Upgrade (+${upgrade.powerBonus} Power)`;
+                    upgradeMenuBtn.disabled = !canAfford || !gameState.gameActive;
+                    upgradeMenuBtn.addEventListener('click', () => upgradeFirebase(upgrade.id));
+                    
+                    upgradeMenuDiv.appendChild(upgradeMenuBtn);
+                    upgradesContainerMenu.appendChild(upgradeMenuDiv);
+                }
+            });
+            
+            const warTarget = document.getElementById('warTarget');
+            if (warTarget) {
+                warTarget.innerHTML = '<option value="">Select Target...</option>';
+                countries.forEach(country => {
+                    if (country.name !== gameState.selectedCountry) {
+                        const option = document.createElement('option');
+                        option.value = country.name;
+                        option.textContent = `${country.name} (Power: ${country.basePower})`;
+                        warTarget.appendChild(option);
+                    }
+                });
+            }
+            
+            const warStatus = document.getElementById('warStatus');
+            if (warStatus) {
+                if (gameState.atWar) {
+                    warStatus.innerHTML = `
+                        <div class="war-status">
+                            <div class="war-status-text">⚔️ AT WAR WITH ${gameState.warTarget} ⚔️</div>
+                        </div>
+                    `;
+                } else {
+                    warStatus.innerHTML = '';
+                }
+            }
+            
+            const declareWarBtn = document.getElementById('declareWarBtn');
+            if (declareWarBtn) {
+                declareWarBtn.disabled = gameState.atWar || !gameState.gameActive;
+            }
+        }
+        
+        function upgradeFirebase(upgradeId) {
+            if (!gameState.gameActive) return;
+            
+            const upgrade = militaryUpgrades.find(u => u.id === upgradeId);
+            const level = gameState.militaryUpgrades[upgradeId];
+            const cost = Math.round(upgrade.baseCost * (1 + level * 0.5));
+            
+            if (gameState.economy >= cost) {
+                gameState.economy -= cost;
+                gameState.militaryUpgrades[upgradeId]++;
+                gameState.military = Math.min(100, gameState.military + 5);
+                
+                addGameUpdate(`🔧 Upgraded ${upgrade.name} to Level ${gameState.militaryUpgrades[upgradeId]}`, 'positive');
+                
+                updateMilitaryPanel();
+                updateStrongestCountry();
+                updateStatsDisplay();
+            }
+        }
+        
+        function declareWar() {
+            if (!gameState.gameActive || gameState.atWar) return;
+            
+            const targetSelect = document.getElementById('warTarget');
+            const targetName = targetSelect.value;
+            
+            if (!targetName) {
+                alert('Please select a target country!');
+                return;
+            }
+            
+            // Check if target is an ally
+            if (gameState.allies.includes(targetName)) {
+                alert('You cannot declare war on your ally! Break the alliance first.');
+                return;
+            }
+            
+            const target = countries.find(c => c.name === targetName);
+            const playerPower = calculateMilitaryPower();
+            
+            // Add ally bonus
+            const allyBonus = gameState.allies.length * 10;
+            const effectivePlayerPower = playerPower + allyBonus;
+            
+            gameState.atWar = true;
+            gameState.warTarget = targetName;
+            
+            addNewsItem(`⚔️ ${gameState.selectedCountry} has declared war on ${targetName}!`, 'war');
+            
+            const powerDiff = effectivePlayerPower - target.basePower;
+            
+            if (powerDiff >= 20) {
+                gameState.economy -= 15;
+                gameState.stability += 10;
+                gameState.happiness += 15;
+                gameState.military += 10;
+                setTimeout(() => {
+                    alert(`Victory! Your superior military defeated ${targetName}. Your nation gains prestige!`);
+                    addNewsItem(`✓ ${gameState.selectedCountry} victorious over ${targetName}!`, 'alliance');
+                    gameState.atWar = false;
+                    gameState.warTarget = null;
+                    updateMilitaryPanel();
+                }, 500);
+            } else if (powerDiff >= 0) {
+                gameState.economy -= 25;
+                gameState.stability -= 5;
+                gameState.happiness += 5;
+                gameState.military -= 10;
+                setTimeout(() => {
+                    alert(`Hard-fought victory against ${targetName}. Heavy casualties but your nation prevails.`);
+                    addNewsItem(`⚠️ ${gameState.selectedCountry} narrowly defeats ${targetName}`, 'war');
+                    gameState.atWar = false;
+                    gameState.warTarget = null;
+                    updateMilitaryPanel();
+                }, 500);
+            } else if (powerDiff >= -15) {
+                gameState.economy -= 30;
+                gameState.stability -= 15;
+                gameState.happiness -= 10;
+                gameState.military -= 20;
+                setTimeout(() => {
+                    alert(`Stalemate with ${targetName}. The war drags on with devastating losses on both sides.`);
+                    addNewsItem(`⚠️ Brutal stalemate between ${gameState.selectedCountry} and ${targetName}`, 'war');
+                    gameState.atWar = false;
+                    gameState.warTarget = null;
+                    updateMilitaryPanel();
+                }, 500);
+            } else {
+                gameState.economy -= 35;
+                gameState.stability -= 25;
+                gameState.happiness -= 20;
+                gameState.military -= 30;
+                setTimeout(() => {
+                    alert(`Crushing defeat! ${targetName}'s military was too strong. Your nation suffers humiliation.`);
+                    addNewsItem(`✗ ${targetName} crushes ${gameState.selectedCountry}'s forces!`, 'threat');
+                    gameState.atWar = false;
+                    gameState.warTarget = null;
+                    updateMilitaryPanel();
+                }, 500);
+            }
+            
+            updateMilitaryPanel();
+            updateStatsDisplay();
+            
+            if (gameState.economy <= 0 || gameState.stability <= 0 || gameState.happiness <= 0 || gameState.military <= 0) {
+                setTimeout(() => endGame(false), 1000);
+            }
+        }
+        
+        function startTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+            
+            gameState.timerInterval = setInterval(() => {
+                if (!gameState.gameActive) {
+                    clearInterval(gameState.timerInterval);
+                    return;
+                }
+                
+                gameState.timer--;
+                const timerElement = document.querySelector('.timer-value');
+                if (timerElement) {
+                    timerElement.textContent = gameState.timer + 's';
+                }
+                
+                if (gameState.timer <= 0) {
+                    // Time's up - automatically move to next situation
+                    const choices = document.querySelectorAll('.choice-btn');
+                    if (choices.length > 0) {
+                        const randomIndex = Math.floor(Math.random() * choices.length);
+                        choices[randomIndex].click();
+                    }
+                }
+            }, 1000);
+        }
+        
+        function showNewSituation() {
+            if (!gameState.gameActive) return;
+            
+            gameState.timer = 30;
+            gameState.turnCount++;
+            
+            // Generate world events
+            generateWorldEvent();
+            
+            const randomIndex = Math.floor(Math.random() * situations.length);
+            const situation = situations[randomIndex];
+            
+            const gameContent = document.getElementById('gameContent');
+            gameContent.innerHTML = `
+                <div class="stats-bar">
+                    <div class="stat economy">
+                        <div class="stat-label">Economy</div>
+                        <div class="stat-value">${gameState.economy}%</div>
+                    </div>
+                    <div class="stat stability">
+                        <div class="stat-label">Stability</div>
+                        <div class="stat-value">${gameState.stability}%</div>
+                    </div>
+                    <div class="stat happiness">
+                        <div class="stat-label">Happiness</div>
+                        <div class="stat-value">${gameState.happiness}%</div>
+                    </div>
+                    <div class="stat military">
+                        <div class="stat-label">Military</div>
+                        <div class="stat-value">${gameState.military}%</div>
+                    </div>
+                </div>
+                
+                <div class="timer-bar">
+                    <div class="timer-label">Time Remaining</div>
+                    <div class="timer-value">${gameState.timer}s</div>
+                </div>
+                
+                <div class="situation-card">
+                    <div class="situation-title">${situation.title}</div>
+                    <div class="situation-description">${situation.description}</div>
+                    <div class="choices" id="choicesContainer">
+                    </div>
+                </div>
+            `;
+            
+            const choicesContainer = document.getElementById('choicesContainer');
+            situation.choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.textContent = choice.text;
+                btn.addEventListener('click', () => {
+                    makeChoice(choice);
+                });
+                choicesContainer.appendChild(btn);
+            });
+        }
+        
+        function updateStatsDisplay() {
+            const stats = ['economy', 'stability', 'happiness', 'military'];
+            stats.forEach(stat => {
+                const element = document.querySelector(`.stat.${stat} .stat-value`);
+                if (element) {
+                    element.textContent = gameState[stat] + '%';
+                }
+            });
+        }
+        
+        function makeChoice(choice) {
+            // Store old values
+            const oldEconomy = gameState.economy;
+            const oldStability = gameState.stability;
+            const oldHappiness = gameState.happiness;
+            const oldMilitary = gameState.military;
+            
+            // Calculate new values
+            const newEconomy = Math.max(0, Math.min(100, gameState.economy + choice.impacts.economy));
+            const newStability = Math.max(0, Math.min(100, gameState.stability + choice.impacts.stability));
+            const newHappiness = Math.max(0, Math.min(100, gameState.happiness + choice.impacts.happiness));
+            const newMilitary = Math.max(0, Math.min(100, gameState.military + choice.impacts.military));
+            
+            // Record the decision
+            addDecision(choice.text, choice.impacts);
+            
+            // Animate each stat that changed
+            const stats = [
+                { name: 'economy', old: oldEconomy, new: newEconomy, impact: choice.impacts.economy },
+                { name: 'stability', old: oldStability, new: newStability, impact: choice.impacts.stability },
+                { name: 'happiness', old: oldHappiness, new: newHappiness, impact: choice.impacts.happiness },
+                { name: 'military', old: oldMilitary, new: newMilitary, impact: choice.impacts.military }
+            ];
+            
+            stats.forEach(stat => {
+                if (stat.impact !== 0) {
+                    animateStatChange(stat.name, stat.old, stat.new, stat.impact);
+                }
+            });
+            
+            // Update game state after a brief delay
+            setTimeout(() => {
+                gameState.economy = newEconomy;
+                gameState.stability = newStability;
+                gameState.happiness = newHappiness;
+                gameState.military = newMilitary;
+                
+                updateMilitaryPanel();
+                updateStrongestCountry();
+                updateStatsHistory();
+                
+                // Auto-save after each choice
+                autoSave();
+                
+                if (gameState.economy <= 0 || gameState.stability <= 0 || gameState.happiness <= 0 || gameState.military <= 0) {
+                    endGame(false);
+                    return;
+                }
+                
+                // Only check turn limit if turn count is being tracked (not in endless mode)
+                // In endless mode, turn count resets to 0 and never triggers this
+                if (gameState.turnCount >= 20 && gameState.turnCount < 1000) {
+                    endGame(true);
+                    return;
+                }
+                
+                setTimeout(() => {
+                    showNewSituation();
+                }, 500);
+            }, 1500); // Wait for animations to complete
+        }
+        
+        function animateStatChange(statName, oldValue, newValue, impact) {
+            const element = document.querySelector(`.stat.${statName} .stat-value`);
+            if (!element) return;
+            
+            // Flash the stat value
+            element.classList.add(impact > 0 ? 'flash-positive' : 'flash-negative');
+            
+            // Animate the number tally
+            const duration = 1200; // 1.2 seconds
+            const steps = 30;
+            const stepDuration = duration / steps;
+            const increment = (newValue - oldValue) / steps;
+            let currentStep = 0;
+            
+            const tallyInterval = setInterval(() => {
+                currentStep++;
+                const currentValue = Math.round(oldValue + (increment * currentStep));
+                element.textContent = currentValue + '%';
+                
+                if (currentStep >= steps) {
+                    clearInterval(tallyInterval);
+                    element.textContent = newValue + '%';
+                    
+                    // Clean up animations
+                    setTimeout(() => {
+                        element.classList.remove('flash-positive', 'flash-negative');
+                    }, 300);
+                }
+            }, stepDuration);
+        }
+        
+        function endGame(victory) {
+            gameState.gameActive = false;
+            clearInterval(gameState.timerInterval);
+            
+            // Clear the saved game since it's over
+            localStorage.removeItem('stateOfAffairsSave');
+            
+            const gameContent = document.getElementById('gameContent');
+            
+            if (victory) {
+                const finalPower = calculateMilitaryPower();
+                gameContent.innerHTML = `
+                    <div class="game-over">
+                        <h3>Victory Achieved!</h3>
+                        <p>Congratulations! You successfully led ${gameState.selectedCountry} through 20 critical situations. Your nation has survived and thrived under your leadership.</p>
+                        <p><strong>Final Scores:</strong><br>
+                        Economy: ${gameState.economy}% | Stability: ${gameState.stability}% | Happiness: ${gameState.happiness}% | Military: ${gameState.military}%<br>
+                        Military Power: ${finalPower}</p>
+                        <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem;">
+                            <button class="restart-btn" id="continueBtn" style="background: linear-gradient(135deg, #00ff88, #00cc66);">🌍 Continue to Rule the World</button>
+                            <button class="restart-btn" id="menuBtn" style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));">Return to Menu</button>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('continueBtn').addEventListener('click', continueRuling);
+                document.getElementById('menuBtn').addEventListener('click', showMainMenu);
+            } else {
+                const failedStat = 
+                    gameState.economy <= 0 ? 'Economy' :
+                    gameState.stability <= 0 ? 'Stability' :
+                    gameState.happiness <= 0 ? 'Happiness' : 'Military';
+                
+                gameContent.innerHTML = `
+                    <div class="game-over">
+                        <h3>Nation Collapsed</h3>
+                        <p>Your ${failedStat.toLowerCase()} reached critical levels and ${gameState.selectedCountry} has fallen into crisis. Your government has been overthrown.</p>
+                        <p><strong>Final Scores:</strong><br>
+                        Economy: ${gameState.economy}% | Stability: ${gameState.stability}% | Happiness: ${gameState.happiness}% | Military: ${gameState.military}%</p>
+                        <p>You lasted ${gameState.turnCount} turns.</p>
+                        <button class="restart-btn" id="restartBtn">Return to Menu</button>
+                    </div>
+                `;
+                
+                document.getElementById('restartBtn').addEventListener('click', showMainMenu);
+            }
+        }
+        
+        function continueRuling() {
+            try {
+                console.log('continueRuling called');
+                // Reactivate the game
+                gameState.gameActive = true;
+                gameState.turnCount = 0; // Reset turn count for endless mode
+                
+                // Save the game so they can continue later
+                saveGame();
+                
+                // Show a message and continue
+                const gameContent = document.getElementById('gameContent');
+                gameContent.innerHTML = `
+                    <div class="game-over" style="background: rgba(0, 255, 136, 0.1); border-color: #00ff88;">
+                        <h3 style="color: #00ff88;">Endless Rule Mode</h3>
+                        <p>You have chosen to continue your reign! Face unlimited challenges and see how long you can maintain power.</p>
+                        <p style="color: var(--accent-yellow); font-weight: 600;">Your goal: Survive as long as possible!</p>
+                    </div>
+                `;
+                
+                // Start the game again after 2 seconds
+                setTimeout(() => {
+                    startTimer();
+                    showNewSituation();
+                }, 2000);
+            } catch (error) {
+                console.error('Error in continueRuling:', error);
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        function saveGame() {
+            if (!gameState.gameActive) {
+                alert('No active game to save!');
+                return;
+            }
+            
+            const saveData = {
+                selectedCountry: gameState.selectedCountry,
+                selectedCountryData: gameState.selectedCountryData,
+                economy: gameState.economy,
+                stability: gameState.stability,
+                happiness: gameState.happiness,
+                military: gameState.military,
+                turnCount: gameState.turnCount,
+                militaryUpgrades: gameState.militaryUpgrades,
+                atWar: gameState.atWar,
+                warTarget: gameState.warTarget,
+                allies: gameState.allies,
+                worldWars: gameState.worldWars,
+                newsItems: gameState.newsItems,
+                lastWorldEventTurn: gameState.lastWorldEventTurn,
+                gameUpdates: gameState.gameUpdates,
+                decisionHistory: gameState.decisionHistory,
+                statsHistory: gameState.statsHistory,
+                timestamp: Date.now()
+            };
+            
+            try {
+                localStorage.setItem('stateOfAffairsSave', JSON.stringify(saveData));
+                return true;
+            } catch (e) {
+                alert('Failed to save game. Your browser may not support saving.');
+                console.error('Save error:', e);
+                return false;
+            }
+        }
+        
+        function saveGameWithNotification() {
+            if (saveGame()) {
+                showSaveIndicator('Game Saved!');
+            }
+        }
+        
+        function loadGame() {
+            const savedData = localStorage.getItem('stateOfAffairsSave');
+            
+            if (!savedData) {
+                alert('No saved game found!');
+                return;
+            }
+            
+            try {
+                const saveData = JSON.parse(savedData);
+                
+                // Restore game state
+                gameState.selectedCountry = saveData.selectedCountry;
+                gameState.selectedCountryData = saveData.selectedCountryData;
+                gameState.economy = saveData.economy;
+                gameState.stability = saveData.stability;
+                gameState.happiness = saveData.happiness;
+                gameState.military = saveData.military;
+                gameState.timer = 30;
+                gameState.gameActive = true;
+                gameState.turnCount = saveData.turnCount;
+                gameState.militaryUpgrades = saveData.militaryUpgrades;
+                gameState.atWar = saveData.atWar || false;
+                gameState.warTarget = saveData.warTarget || null;
+                gameState.allies = saveData.allies || [];
+                gameState.worldWars = saveData.worldWars || [];
+                gameState.newsItems = saveData.newsItems || [];
+                gameState.lastWorldEventTurn = saveData.lastWorldEventTurn || 0;
+                gameState.gameUpdates = saveData.gameUpdates || [];
+                gameState.decisionHistory = saveData.decisionHistory || [];
+                gameState.statsHistory = saveData.statsHistory || {
+                    turns: [0],
+                    economy: [70],
+                    stability: [70],
+                    happiness: [70],
+                    military: [70]
+                };
+                
+                // Show game UI
+                document.getElementById('mainMenu').style.display = 'none';
+                document.getElementById('countrySelectScreen').style.display = 'none';
+                document.getElementById('gameContainer').style.display = 'grid';
+                document.getElementById('newsTicker').style.display = 'block';
+                document.getElementById('countryBanner').style.display = 'block';
+                document.getElementById('statsGraphSection').style.display = 'block';
+                
+                // Update all displays
+                updateMilitaryPanel();
+                updateStrongestCountry();
+                updateAlliances();
+                updateNewsDisplay();
+                updateDecisionHistory();
+                updateCountryBanner();
+                initializeGraph();
+                startTimer();
+                showNewSituation();
+                
+                const saveDate = new Date(saveData.timestamp);
+                showSaveIndicator(`Game Loaded! (${saveDate.toLocaleString()})`);
+            } catch (e) {
+                alert('Failed to load game. Save file may be corrupted.');
+                console.error('Load error:', e);
+            }
+        }
+        
+        function checkForSavedGame() {
+            const savedData = localStorage.getItem('stateOfAffairsSave');
+            if (savedData) {
+                document.getElementById('continueBtn').disabled = false;
+                document.getElementById('loadMenuBtn').disabled = false;
+            } else {
+                document.getElementById('continueBtn').disabled = true;
+                document.getElementById('loadMenuBtn').disabled = true;
+            }
+        }
+        
+        function showSaveIndicator(message) {
+            // Remove any existing indicator
+            const existing = document.querySelector('.save-indicator');
+            if (existing) {
+                existing.remove();
+            }
+            
+            const indicator = document.createElement('div');
+            indicator.className = 'save-indicator';
+            indicator.textContent = message;
+            document.body.appendChild(indicator);
+            
+            setTimeout(() => {
+                indicator.classList.add('fadeOut');
+                setTimeout(() => indicator.remove(), 500);
+            }, 2000);
+        }
+        
+        // Auto-save silently every turn (no notification)
+        function autoSave() {
+            if (gameState.gameActive && gameState.turnCount > 0) {
+                saveGame();
+            }
+        }
+        
+        }); // End of DOMContentLoaded
+    </script>
+</body>
+</html>
